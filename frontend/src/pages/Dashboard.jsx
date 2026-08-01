@@ -5,38 +5,54 @@ import TenantDashboardContent from "../components/TenantDashboardContent";
 import RoomService from "../services/roomService";
 import { getAllTenants, getMyProfile } from "../services/TenantService";
 import { getPayments } from "../services/paymentService";
+import { useDashboardData } from "../hooks/useDashboardData";
 
 const defaultFoodSummary = {
   total: 0,
-  breakfast: { eating: 0, leave: 0 },
-  lunch: { eating: 0, leave: 0 },
-  dinner: { eating: 0, leave: 0 },
+  breakfast: {
+    eating: 0,
+    leave: 0,
+  },
+  lunch: {
+    eating: 0,
+    leave: 0,
+  },
+  dinner: {
+    eating: 0,
+    leave: 0,
+  },
 };
 
+
 export default function Dashboard({ currentUser, onNavigate }) {
-  const [stats, setStats] = useState({
-    totalTenants: 0,
-    occupiedRooms: 0,
-    totalRooms: 0,
-    unpaidTenantsCount: 0,
-    paidTenantsCount: 0,
-    totalRevenueCollected: 0,
-    totalRevenuePending: 0,
-  });
+  const {
+    stats,
+    setStats,
 
-  const [foodSummary, setFoodSummary] = useState(defaultFoodSummary);
+    foodSummary,
+    setFoodSummary,
 
-  const [activeSOS, setActiveSOS] = useState(null);
-  const [recentPayments, setRecentPayments] = useState([]);
-  const [activeGrievances, setActiveGrievances] = useState([]);
-  const [todayMenu, setTodayMenu] = useState(null);
+    recentPayments,
+    setRecentPayments,
+
+    activeGrievances,
+    setActiveGrievances,
+
+    todayMenu,
+    setTodayMenu,
+
+    tenantProfile,
+    setTenantProfile,
+
+    activeSOS,
+    setActiveSOS,
+  } = useDashboardData(currentUser);
   const [tenantAttendance, setTenantAttendance] = useState({
     breakfast: true,
     lunch: true,
     dinner: true,
   });
 
-  const [tenantProfile, setTenantProfile] = useState(null);
   const [triggeringSOS, setTriggeringSOS] = useState(false);
   const [showSOSConfirm, setShowSOSConfirm] = useState(false);
 
@@ -180,17 +196,16 @@ export default function Dashboard({ currentUser, onNavigate }) {
   // Trigger Medical Emergency SOS
   const handleTriggerSOS = async () => {
     if (!tenantProfile) return;
+    console.log("Tenant Profile:", tenantProfile); //added for debugging
+    console.log("Tenant ID:", tenantProfile?.id); //added for debugging
     setTriggeringSOS(true);
     try {
       const response = await apiCall("http://localhost:5000/api/emergencies", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          tenantId: tenantProfile.id,
-          message:
-            "🚨 CRITICAL MEDICAL EMERGENCY: Requesting immediate warden assistance at room " +
-            tenantProfile.roomNumber +
-            "! 🚨",
+          tenantId: tenantProfile._id || tenantProfile.id,
+          message: `🚨 CRITICAL MEDICAL EMERGENCY: Requesting immediate warden assistance at room ${tenantProfile.roomNumber}! 🚨`,
         }),
       });
       if (response.ok) {

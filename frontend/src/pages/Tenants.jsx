@@ -31,6 +31,7 @@ export default function Tenants({ currentUser }) {
     try {
       const response = await apiCall("http://localhost:5000/api/tenants");
       const data = await response.json();
+
       setTenants(data);
     } catch (err) {
       console.error("Error fetching tenants:", err);
