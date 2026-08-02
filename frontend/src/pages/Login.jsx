@@ -235,11 +235,11 @@ export default function Login({ onLoginSuccess }) {
                   borderRadius: "4px",
                 }}
               >
-                admin / admin123
+                admin / Admin@123
               </code>
             </div>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <span>Tenant (Rahul):</span>
+              <span>Tenant (lokesh):</span>
               <code
                 style={{
                   background: "rgba(255,255,255,0.04)",
@@ -247,7 +247,7 @@ export default function Login({ onLoginSuccess }) {
                   borderRadius: "4px",
                 }}
               >
-                rahul / 123
+                lokesh101
               </code>
             </div>
           </div>
