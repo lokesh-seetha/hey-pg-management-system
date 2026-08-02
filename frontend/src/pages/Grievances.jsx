@@ -1,5 +1,68 @@
 import React, { useState, useEffect } from "react";
 import { apiCall } from "../utils/api";
+import Select from "react-select";
+
+const grievanceOptions = [
+  {
+    value: "WiFi Down",
+    label: "🌐 WiFi Password / Connection Outage",
+  },
+  {
+    value: "Washing Machine",
+    label: "🧺 Washing Machine not working",
+  },
+  {
+    value: "Electricity Outage",
+    label: "⚡ Electricity Outage / Shortage",
+  },
+  {
+    value: "Plumbing / Water",
+    label: "🚰 Plumbing / No Water Supply",
+  },
+  {
+    value: "Housekeeping",
+    label: "🧹 Cleanliness / Housekeeping",
+  },
+  {
+    value: "Other Problems",
+    label: "❓ Other General Problems",
+  },
+];
+
+const customSelectStyles = {
+  control: (provided, state) => ({
+    ...provided,
+    backgroundColor: "#1f2937",
+    borderColor: state.isFocused ? "#6366f1" : "#374151",
+    color: "white",
+    borderRadius: "12px",
+    minHeight: "48px",
+    boxShadow: "none",
+  }),
+
+  menu: (provided) => ({
+    ...provided,
+    backgroundColor: "#1f2937",
+    borderRadius: "12px",
+  }),
+
+  option: (provided, state) => ({
+    ...provided,
+    backgroundColor: state.isFocused ? "#4f46e5" : "#1f2937",
+    color: "white",
+    cursor: "pointer",
+  }),
+
+  singleValue: (provided) => ({
+    ...provided,
+    color: "white",
+  }),
+
+  placeholder: (provided) => ({
+    ...provided,
+    color: "#9ca3af",
+  }),
+};
 
 export default function Grievances({ currentUser }) {
   const [grievances, setGrievances] = useState([]);
@@ -153,30 +216,15 @@ export default function Grievances({ currentUser }) {
           <form onSubmit={handleSubmitComplaint}>
             <div className="form-group">
               <label>Grievance Category</label>
-              <select
-                className="form-control"
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-              >
-                <option value="WiFi Down">
-                  🌐 WiFi Password / Connection Outage
-                </option>
-                <option value="Washing Machine">
-                  🧺 Washing Machine not working
-                </option>
-                <option value="Electricity Outage">
-                  ⚡ Electricity Outage / Shortage
-                </option>
-                <option value="Plumbing / Water">
-                  🚰 Plumbing / No Water Supply
-                </option>
-                <option value="Housekeeping">
-                  🧹 Cleanliness / Housekeeping
-                </option>
-                <option value="Other Problems">
-                  ❓ Other General Problems
-                </option>
-              </select>
+              <Select
+                options={grievanceOptions}
+                styles={customSelectStyles}
+                value={grievanceOptions.find(
+                  (option) => option.value === category,
+                )}
+                onChange={(selectedOption) => setCategory(selectedOption.value)}
+                isSearchable={false}
+              />
             </div>
 
             <div className="form-group" style={{ marginBottom: "1.5rem" }}>
