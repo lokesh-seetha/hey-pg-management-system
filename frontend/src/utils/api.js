@@ -1,4 +1,12 @@
 // Helper function to make authenticated API requests
+const BASE_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
+
+const buildUrl = (url) => {
+  if (/^https?:\/\//.test(url)) return url;
+  if (url.startsWith("/")) return `${BASE_URL}${url}`;
+  return `${BASE_URL}/${url}`;
+};
+
 export const apiCall = async (url, options = {}) => {
   const token = localStorage.getItem("token");
 
@@ -7,22 +15,18 @@ export const apiCall = async (url, options = {}) => {
     ...options.headers,
   };
 
-  // Add authorization header if token exists
-  if (token) {
-    headers.Authorization = `Bearer ${token}`;
-  }
+  if (token) headers.Authorization = `Bearer ${token}`;
 
   try {
-    const response = await fetch(url, {
+    const response = await fetch(buildUrl(url), {
       ...options,
       headers,
     });
 
-    // If token is expired, clear storage and redirect to login
     if (response.status === 401) {
       localStorage.removeItem("token");
       localStorage.removeItem("user");
-      window.location.href = "/"; // Redirect to login
+      window.location.href = "/";
     }
 
     return response;

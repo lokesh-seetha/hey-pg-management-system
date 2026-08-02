@@ -16,7 +16,7 @@ export default function FeedbackDashboard() {
 
   const fetchFeedbacks = async () => {
     try {
-      const response = await apiCall("http://localhost:5000/api/feedback");
+      const response = await apiCall("/api/feedback");
       const data = await response.json();
       setFeedbacks(data.feedbacks || []);
       setAverages(

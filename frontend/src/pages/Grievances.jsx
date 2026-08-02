@@ -16,7 +16,7 @@ export default function Grievances({ currentUser }) {
 
   const fetchGrievances = async () => {
     try {
-      const response = await apiCall("http://localhost:5000/api/grievances");
+      const response = await apiCall("/api/grievances");
       const data = await response.json();
       // Newest grievances first
       setGrievances(data.reverse());
@@ -36,7 +36,7 @@ export default function Grievances({ currentUser }) {
     setSuccess("");
 
     try {
-      const response = await apiCall("http://localhost:5000/api/grievances", {
+      const response = await apiCall("/api/grievances", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -64,14 +64,11 @@ export default function Grievances({ currentUser }) {
 
   const handleUpdateStatus = async (id, nextStatus) => {
     try {
-      const response = await apiCall(
-        `http://localhost:5000/api/grievances/${id}`,
-        {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ status: nextStatus }),
-        },
-      );
+      const response = await apiCall(`/api/grievances/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: nextStatus }),
+      });
       if (response.ok) {
         fetchGrievances();
       }

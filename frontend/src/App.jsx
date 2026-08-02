@@ -24,7 +24,7 @@ export default function App() {
 
   const fetchTodayMenu = async () => {
     try {
-      const response = await apiCall("http://localhost:5000/api/menu");
+      const response = await apiCall("/api/menu");
       const menu = await response.json();
       const dayName = new Date().toLocaleDateString("en-US", {
         weekday: "long",

@@ -23,7 +23,6 @@ const defaultFoodSummary = {
   },
 };
 
-
 export default function Dashboard({ currentUser, onNavigate }) {
   const {
     stats,
@@ -84,27 +83,25 @@ export default function Dashboard({ currentUser, onNavigate }) {
       setRecentPayments(payments.slice(0, 4));
 
       // 4. Fetch Grievances
-      const grievRes = await apiCall("http://localhost:5000/api/grievances");
+      const grievRes = await apiCall("/api/grievances");
       const grievances = await grievRes.json();
       setActiveGrievances(
         grievances.filter((g) => g.status !== "Resolved").slice(0, 3),
       );
 
       // 5. Fetch Food Attendance
-      const attRes = await apiCall(
-        "http://localhost:5000/api/attendance/today",
-      );
+      const attRes = await apiCall("/api/attendance/today");
       const attData = await attRes.json();
       setFoodSummary(attData?.summary || defaultFoodSummary);
 
       // 6. Fetch Emergencies
-      const sosRes = await apiCall("http://localhost:5000/api/emergencies");
+      const sosRes = await apiCall("/api/emergencies");
       const sosList = await sosRes.json();
       const activeAlert = sosList.find((a) => a.status === "Active");
       setActiveSOS(activeAlert || null);
 
       // 7. Fetch Menu
-      const menuRes = await apiCall("http://localhost:5000/api/menu");
+      const menuRes = await apiCall("/api/menu");
       const menuData = await menuRes.json();
       // Get current day name
       const dayName = new Date().toLocaleDateString("en-US", {
@@ -148,7 +145,7 @@ export default function Dashboard({ currentUser, onNavigate }) {
       // If logged in as tenant, load tenant specific data
       if (currentUser.role === "tenant") {
         const myAttRes = await apiCall(
-          `http://localhost:5000/api/attendance/tenant/${currentUser.tenantId}`,
+          `/api/attendance/tenant/${currentUser.tenantId}`,
         );
 
         const myAtt = await myAttRes.json();
@@ -177,7 +174,7 @@ export default function Dashboard({ currentUser, onNavigate }) {
 
     try {
       const today = new Date().toISOString().split("T")[0];
-      await apiCall("http://localhost:5000/api/attendance", {
+      await apiCall("/api/attendance", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -200,7 +197,7 @@ export default function Dashboard({ currentUser, onNavigate }) {
     console.log("Tenant ID:", tenantProfile?.id); //added for debugging
     setTriggeringSOS(true);
     try {
-      const response = await apiCall("http://localhost:5000/api/emergencies", {
+      const response = await apiCall("/api/emergencies", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -222,14 +219,11 @@ export default function Dashboard({ currentUser, onNavigate }) {
   // Resolve SOS (Admin)
   const handleResolveSOS = async (id) => {
     try {
-      const response = await apiCall(
-        `http://localhost:5000/api/emergencies/${id}`,
-        {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ status: "Resolved" }),
-        },
-      );
+      const response = await apiCall(`/api/emergencies/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "Resolved" }),
+      });
       if (response.ok) {
         setActiveSOS(null);
         fetchDashboardData();

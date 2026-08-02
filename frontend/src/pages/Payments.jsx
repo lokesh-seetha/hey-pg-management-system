@@ -32,7 +32,7 @@ export default function Payments({ currentUser }) {
 
   const fetchPayments = async () => {
     try {
-      const response = await apiCall("http://localhost:5000/api/payments");
+      const response = await apiCall("/api/payments");
       const data = await response.json();
       // Sort payments: newest first
       setPayments(data.reverse());
@@ -43,7 +43,7 @@ export default function Payments({ currentUser }) {
 
   const fetchTenants = async () => {
     try {
-      const response = await apiCall("http://localhost:5000/api/tenants");
+      const response = await apiCall("/api/tenants");
       const data = await response.json();
       setTenants(data.filter((t) => t.status === "Active"));
     } catch (err) {
@@ -71,7 +71,7 @@ export default function Payments({ currentUser }) {
     }
 
     try {
-      const response = await apiCall("http://localhost:5000/api/payments", {
+      const response = await apiCall("/api/payments", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

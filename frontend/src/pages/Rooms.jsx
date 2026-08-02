@@ -18,7 +18,7 @@ export default function Rooms({ currentUser }) {
 
   const fetchRooms = async () => {
     try {
-      const response = await apiCall("http://localhost:5000/api/rooms");
+      const response = await apiCall("/api/rooms");
       const data = await response.json();
       setRooms(data);
     } catch (err) {
@@ -34,7 +34,7 @@ export default function Rooms({ currentUser }) {
     }
 
     try {
-      const response = await apiCall("http://localhost:5000/api/rooms", {
+      const response = await apiCall("/api/rooms", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -66,7 +66,7 @@ export default function Rooms({ currentUser }) {
   const handleDeleteRoom = async (id) => {
     if (!window.confirm("Are you sure you want to delete this room?")) return;
     try {
-      const response = await apiCall(`http://localhost:5000/api/rooms/${id}`, {
+      const response = await apiCall(`/api/rooms/${id}`, {
         method: "DELETE",
       });
       if (response.ok) {

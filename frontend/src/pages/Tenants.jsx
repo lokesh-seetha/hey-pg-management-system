@@ -25,11 +25,12 @@ export default function Tenants({ currentUser }) {
   useEffect(() => {
     fetchTenants();
     fetchRooms();
+    ī;
   }, []);
 
   const fetchTenants = async () => {
     try {
-      const response = await apiCall("http://localhost:5000/api/tenants");
+      const response = await apiCall("/api/tenants");
       const data = await response.json();
 
       setTenants(data);
@@ -40,7 +41,7 @@ export default function Tenants({ currentUser }) {
 
   const fetchRooms = async () => {
     try {
-      const response = await apiCall("http://localhost:5000/api/rooms");
+      const response = await apiCall("/api/rooms");
       const data = await response.json();
       setRooms(data);
     } catch (err) {
@@ -83,7 +84,7 @@ export default function Tenants({ currentUser }) {
     setError("");
 
     try {
-      const response = await apiCall("http://localhost:5000/api/tenants", {
+      const response = await apiCall("/api/tenants", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -131,12 +132,9 @@ export default function Tenants({ currentUser }) {
     )
       return;
     try {
-      const response = await apiCall(
-        `http://localhost:5000/api/tenants/${id}/checkout`,
-        {
-          method: "POST",
-        },
-      );
+      const response = await apiCall(`/api/tenants/${id}/checkout`, {
+        method: "POST",
+      });
       if (response.ok) {
         fetchTenants();
         fetchRooms();

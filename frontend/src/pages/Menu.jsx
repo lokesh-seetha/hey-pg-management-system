@@ -39,7 +39,7 @@ export default function Menu({ currentUser }) {
 
   const fetchMenu = async () => {
     try {
-      const response = await apiCall("http://localhost:5000/api/menu");
+      const response = await apiCall("/api/menu");
       const data = await response.json();
       setMenu(data);
     } catch (err) {
@@ -60,7 +60,7 @@ export default function Menu({ currentUser }) {
         [editDay]: editFields,
       };
 
-      const response = await apiCall("http://localhost:5000/api/menu", {
+      const response = await apiCall("/api/menu", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(updatedMenu),
@@ -81,7 +81,7 @@ export default function Menu({ currentUser }) {
     setFeedbackSuccess("");
 
     try {
-      const response = await apiCall("http://localhost:5000/api/feedback", {
+      const response = await apiCall("/api/feedback", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
