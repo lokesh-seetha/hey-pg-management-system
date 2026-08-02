@@ -30,37 +30,65 @@ const grievanceOptions = [
 ];
 
 const customSelectStyles = {
-  control: (provided, state) => ({
-    ...provided,
+  control: (base, state) => ({
+    ...base,
     backgroundColor: "#1f2937",
     borderColor: state.isFocused ? "#6366f1" : "#374151",
-    color: "white",
     borderRadius: "12px",
-    minHeight: "48px",
-    boxShadow: "none",
+    minHeight: "50px",
+    boxShadow: state.isFocused ? "0 0 0 2px rgba(99,102,241,.25)" : "none",
+    "&:hover": {
+      borderColor: "#6366f1",
+    },
   }),
 
-  menu: (provided) => ({
-    ...provided,
+  menu: (base) => ({
+    ...base,
     backgroundColor: "#1f2937",
     borderRadius: "12px",
+    overflow: "hidden",
+    zIndex: 9999,
   }),
 
-  option: (provided, state) => ({
-    ...provided,
-    backgroundColor: state.isFocused ? "#4f46e5" : "#1f2937",
-    color: "white",
+  menuList: (base) => ({
+    ...base,
+    backgroundColor: "#1f2937",
+    padding: 0,
+  }),
+
+  option: (base, state) => ({
+    ...base,
+    backgroundColor: state.isSelected
+      ? "#4f46e5"
+      : state.isFocused
+        ? "#312e81"
+        : "#1f2937",
+    color: "#fff",
     cursor: "pointer",
   }),
 
-  singleValue: (provided) => ({
-    ...provided,
-    color: "white",
+  singleValue: (base) => ({
+    ...base,
+    color: "#fff",
   }),
 
-  placeholder: (provided) => ({
-    ...provided,
+  input: (base) => ({
+    ...base,
+    color: "#fff",
+  }),
+
+  placeholder: (base) => ({
+    ...base,
     color: "#9ca3af",
+  }),
+
+  dropdownIndicator: (base) => ({
+    ...base,
+    color: "#fff",
+  }),
+
+  indicatorSeparator: () => ({
+    display: "none",
   }),
 };
 
@@ -222,8 +250,10 @@ export default function Grievances({ currentUser }) {
                 value={grievanceOptions.find(
                   (option) => option.value === category,
                 )}
-                onChange={(selectedOption) => setCategory(selectedOption.value)}
+                onChange={(selected) => setCategory(selected.value)}
                 isSearchable={false}
+                menuPortalTarget={document.body}
+                menuPosition="fixed"
               />
             </div>
 
