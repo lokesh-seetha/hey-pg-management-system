@@ -90,6 +90,15 @@ const customSelectStyles = {
   indicatorSeparator: () => ({
     display: "none",
   }),
+  valueContainer: (base) => ({
+    ...base,
+    color: "#fff",
+  }),
+
+  menuPortal: (base) => ({
+    ...base,
+    zIndex: 9999,
+  }),
 };
 
 export default function Grievances({ currentUser }) {
@@ -246,14 +255,33 @@ export default function Grievances({ currentUser }) {
               <label>Grievance Category</label>
               <Select
                 options={grievanceOptions}
-                styles={customSelectStyles}
                 value={grievanceOptions.find(
                   (option) => option.value === category,
                 )}
                 onChange={(selected) => setCategory(selected.value)}
                 isSearchable={false}
-                menuPortalTarget={document.body}
-                menuPosition="fixed"
+                theme={(theme) => ({
+                  ...theme,
+                  colors: {
+                    ...theme.colors,
+                    primary: "#6366f1",
+                    primary25: "#312e81",
+                    primary50: "#4338ca",
+
+                    neutral0: "#1b2336",
+                    neutral5: "#1b2336",
+                    neutral10: "#1b2336",
+                    neutral20: "#374151",
+                    neutral30: "#4b5563",
+                    neutral40: "#9ca3af",
+                    neutral50: "#9ca3af",
+                    neutral60: "#ffffff",
+                    neutral70: "#ffffff",
+                    neutral80: "#ffffff",
+                    neutral90: "#ffffff",
+                  },
+                })}
+                styles={customSelectStyles}
               />
             </div>
 
