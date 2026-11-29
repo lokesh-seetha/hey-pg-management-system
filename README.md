@@ -1,6 +1,14 @@
 # 🏨 HEY-PG: PG Hostel Management System
 
 A comprehensive **MERN stack** web application for managing Paying Guest (PG) hostels. Features tenant management, room allocation, payment tracking, grievance handling, emergency alerts, and more.
+## 🌐 Live Demo
+
+- **Frontend (Vercel):** https://hey-pg-management-system.vercel.app
+- **Backend API (Render):** https://hey-pg-management-system.onrender.com
+- **API Health Check:** https://hey-pg-management-system.onrender.com/api/health
+
+> **Note:** The backend is hosted on Render's free tier and spins down after 15 minutes of inactivity. The first request after idle may take ~50 seconds to wake up.
+> 
 
 ---
 
