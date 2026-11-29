@@ -3,9 +3,25 @@
     {
       "id": "admin-id-1",
       "username": "admin",
-      "password": "admin123",
+      "password": "Admin@123",
       "role": "admin",
       "name": "Hostel Owner (Warden)"
+    },
+    {
+      "id": "user-priya-1",
+      "username": "priya",
+      "password": "Priya@123",
+      "role": "tenant",
+      "name": "Priya Patel",
+      "tenantId": "tenant-id-2"
+    },
+    {
+      "id": "user-lokesh-1",
+      "username": "lokesh101",
+      "password": "Lokesh@123",
+      "role": "tenant",
+      "name": "Lokesh Seetha",
+      "tenantId": "tenant-id-3"
     }
   ],
   "rooms": [
@@ -31,7 +47,7 @@
       "type": "Triple Sharing",
       "rent": 4500,
       "capacity": 3,
-      "currentOccupancy": 0
+      "currentOccupancy": 1
     },
     {
       "id": "room-104",
@@ -73,6 +89,22 @@
       "rentStatus": "Paid",
       "dueDate": "2026-12-01",
       "username": "priya",
+      "status": "Active"
+    },
+    {
+      "id": "tenant-id-3",
+      "name": "Lokesh Seetha",
+      "phone": "9988776655",
+      "email": "lokesh@example.com",
+      "emergencyContact": "9988776644",
+      "roomId": "room-103",
+      "roomNumber": "103",
+      "joinDate": "2026-07-01",
+      "rentPlan": "Monthly",
+      "rentAmount": 4500,
+      "rentStatus": "Unpaid",
+      "dueDate": "2026-11-30",
+      "username": "lokesh101",
       "status": "Active"
     }
   ],

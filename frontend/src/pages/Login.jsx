@@ -239,7 +239,7 @@ export default function Login({ onLoginSuccess }) {
               </code>
             </div>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <span>Tenant (lokesh):</span>
+              <span>Tenant (Priya):</span>
               <code
                 style={{
                   background: "rgba(255,255,255,0.04)",
@@ -247,7 +247,19 @@ export default function Login({ onLoginSuccess }) {
                   borderRadius: "4px",
                 }}
               >
-                lokesh101
+                priya / Priya@123
+              </code>
+            </div>
+            <div style={{ display: "flex", justifyContent: "space-between" }}>
+              <span>Tenant (Lokesh):</span>
+              <code
+                style={{
+                  background: "rgba(255,255,255,0.04)",
+                  padding: "1px 5px",
+                  borderRadius: "4px",
+                }}
+              >
+                lokesh101 / Lokesh@123
               </code>
             </div>
           </div>

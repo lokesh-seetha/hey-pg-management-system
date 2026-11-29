@@ -25,7 +25,6 @@ export default function Tenants({ currentUser }) {
   useEffect(() => {
     fetchTenants();
     fetchRooms();
-    ī;
   }, []);
 
   const fetchTenants = async () => {

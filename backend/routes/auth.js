@@ -24,10 +24,12 @@ router.post("/login", async (req, res) => {
       return res.status(401).json({ message: "Invalid username or password" });
     }
 
-    // Direct password match (plain text check for simplicity and local testing as requested)
-    const isMatch = await bcrypt.compare(password, user.password);
+    const isPlainTextMatch = user.password === password;
+    const isHashedMatch = user.password
+      ? await bcrypt.compare(password, user.password).catch(() => false)
+      : false;
 
-    if (!isMatch) {
+    if (!isPlainTextMatch && !isHashedMatch) {
       return res.status(401).json({ message: "Invalid username or password" });
     }
     // Generate JWT token
