@@ -469,18 +469,15 @@ All models stored in `backend/models/`:
 
 ## ⚙️ Configuration
 
-### Environment Variables (`.env`)
+## Environment Variables
 
-```env
-# Server Port
+### Backend (`backend/.env`)
 PORT=5000
+MONGODB_URI=your_mongodb_connection_string
+JWT_SECRET=your_jwt_secret
 
-# Database Connection (Optional)
-MONGODB_URI=mongodb://localhost:27017/hey-pg
-
-# JWT Secret (Generate new one for production)
-JWT_SECRET=99a6027615a307427007e03664be025b199bf32754c9177bd6978eb8c517871001c8935d831fd51df80eb133ce942bc429a65e640a1454c1c66f80d9e83fb029
-```
+### Frontend (`frontend/.env`)
+REACT_APP_API_URL=http://localhost:5000
 
 ### Generate New JWT Secret
 
@@ -692,8 +689,9 @@ npm run dev
 # Backend: http://localhost:5000/api/health
 
 # 4. Login
-# Username: admin
-# Password: admin123
+# Username: admin/lokesh101
+# Password: Admin@123/Lokesh@123
+#
 ```
 
 **That's it!** Your HEY-PG system is ready. 🚀
