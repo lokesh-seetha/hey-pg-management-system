@@ -1,5 +1,10 @@
 import React, { useState, useEffect } from "react";
 import { apiCall } from "../utils/api";
+import {
+  updateTenant,
+  deleteTenant,
+  resetTenantPassword,
+} from "../services/TenantService";
 
 export default function Tenants({ currentUser }) {
   const [tenants, setTenants] = useState([]);
@@ -21,6 +26,19 @@ export default function Tenants({ currentUser }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  // Edit tenant modal
+  const [editingTenant, setEditingTenant] = useState(null);
+  const [editForm, setEditForm] = useState({});
+
+  // Reset password modal
+  const [resettingTenant, setResettingTenant] = useState(null);
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+
+  // Action feedback
+  const [actionMessage, setActionMessage] = useState("");
+  const [actionError, setActionError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     fetchTenants();
@@ -140,6 +158,115 @@ export default function Tenants({ currentUser }) {
       }
     } catch (err) {
       console.error("Checkout failed:", err);
+    }
+  };
+  // Open tenant edit modal
+  const handleEditClick = (tenant) => {
+    setEditingTenant(tenant);
+
+    setEditForm({
+      name: tenant.name || "",
+      phone: tenant.phone || "",
+      email: tenant.email || "",
+      emergencyContact: tenant.emergencyContact || "",
+      rentPlan: tenant.rentPlan || "Monthly",
+      rentAmount: tenant.rentAmount || "",
+      rentStatus: tenant.rentStatus || "Unpaid",
+      dueDate: tenant.dueDate || "",
+    });
+
+    setActionMessage("");
+    setActionError("");
+  };
+
+  // Save edited tenant details
+  const handleUpdateTenant = async (e) => {
+    e.preventDefault();
+
+    try {
+      setIsSubmitting(true);
+      setActionError("");
+      setActionMessage("");
+
+      await updateTenant(editingTenant.id || editingTenant._id, {
+        ...editForm,
+        rentAmount: Number(editForm.rentAmount),
+      });
+
+      setEditingTenant(null);
+      setActionMessage("Tenant details updated successfully.");
+
+      await fetchTenants();
+    } catch (err) {
+      setActionError(err.message || "Failed to update tenant.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // Permanently delete a checked-out tenant
+  const handleDeleteTenant = async (tenant) => {
+    const confirmed = window.confirm(
+      `Permanently delete ${tenant.name}? This action cannot be undone.`,
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setActionError("");
+      setActionMessage("");
+
+      await deleteTenant(tenant.id || tenant._id);
+
+      setActionMessage("Tenant deleted successfully.");
+      await fetchTenants();
+    } catch (err) {
+      setActionError(err.message || "Failed to delete tenant.");
+    }
+  };
+
+  // Open password reset modal
+  const handleResetPasswordClick = (tenant) => {
+    setResettingTenant(tenant);
+    setNewPassword("");
+    setConfirmPassword("");
+    setActionError("");
+    setActionMessage("");
+  };
+
+  // Submit new tenant password
+  const handleResetPassword = async (e) => {
+    e.preventDefault();
+
+    if (newPassword.length < 8) {
+      setActionError("Password must contain at least 8 characters.");
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      setActionError("Passwords do not match.");
+      return;
+    }
+
+    try {
+      setIsSubmitting(true);
+      setActionError("");
+      setActionMessage("");
+
+      await resetTenantPassword(
+        resettingTenant.id || resettingTenant._id,
+        newPassword,
+      );
+
+      setResettingTenant(null);
+      setNewPassword("");
+      setConfirmPassword("");
+
+      setActionMessage("Tenant password reset successfully.");
+    } catch (err) {
+      setActionError(err.message || "Failed to reset password.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -319,28 +446,63 @@ export default function Tenants({ currentUser }) {
                     </td>
                     {currentUser.role === "admin" && (
                       <td>
-                        {t.status === "Active" ? (
+                        <div
+                          style={{
+                            display: "flex",
+                            gap: "6px",
+                            flexWrap: "wrap",
+                            alignItems: "center",
+                          }}
+                        >
                           <button
-                            onClick={() => handleCheckout(t.id || t._id)}
-                            className="btn btn-danger"
+                            onClick={() => handleEditClick(t)}
+                            className="btn btn-secondary"
                             style={{
-                              padding: "0.35rem 0.75rem",
-                              fontSize: "0.78rem",
-                              borderRadius: "8px",
+                              padding: "0.35rem 0.65rem",
+                              fontSize: "0.75rem",
                             }}
                           >
-                            Check Out
+                            <i className="fa-solid fa-pen"></i> Edit
                           </button>
-                        ) : (
-                          <span
-                            style={{
-                              fontSize: "0.8rem",
-                              color: "var(--text-muted)",
-                            }}
-                          >
-                            Inactive
-                          </span>
-                        )}
+
+                          {t.status === "Active" ? (
+                            <>
+                              <button
+                                onClick={() => handleResetPasswordClick(t)}
+                                className="btn btn-secondary"
+                                style={{
+                                  padding: "0.35rem 0.65rem",
+                                  fontSize: "0.75rem",
+                                }}
+                              >
+                                <i className="fa-solid fa-key"></i> Reset
+                                Password
+                              </button>
+
+                              <button
+                                onClick={() => handleCheckout(t.id || t._id)}
+                                className="btn btn-danger"
+                                style={{
+                                  padding: "0.35rem 0.65rem",
+                                  fontSize: "0.75rem",
+                                }}
+                              >
+                                Check Out
+                              </button>
+                            </>
+                          ) : (
+                            <button
+                              onClick={() => handleDeleteTenant(t)}
+                              className="btn btn-danger"
+                              style={{
+                                padding: "0.35rem 0.65rem",
+                                fontSize: "0.75rem",
+                              }}
+                            >
+                              <i className="fa-solid fa-trash"></i> Delete
+                            </button>
+                          )}
+                        </div>
                       </td>
                     )}
                   </tr>
@@ -354,6 +516,214 @@ export default function Tenants({ currentUser }) {
       {/* ======================================================================
          ADD TENANT WIZARD MODAL (ADMIN ONLY)
          ====================================================================== */}
+
+      {/* EDIT TENANT MODAL */}
+      {editingTenant && (
+        <div className="modal-overlay">
+          <div
+            className="modal-content glass-panel"
+            style={{ maxWidth: "520px", maxHeight: "90vh", overflowY: "auto" }}
+          >
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginBottom: "1.5rem",
+              }}
+            >
+              <h2>Edit Tenant Details</h2>
+
+              <button
+                type="button"
+                onClick={() => setEditingTenant(null)}
+                style={{
+                  border: "none",
+                  background: "none",
+                  cursor: "pointer",
+                  fontSize: "1.2rem",
+                }}
+              >
+                <i className="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+
+            <form onSubmit={handleUpdateTenant}>
+              {[
+                { label: "Full Name", field: "name", type: "text" },
+                { label: "Phone", field: "phone", type: "tel" },
+                { label: "Email", field: "email", type: "email" },
+                {
+                  label: "Emergency Contact",
+                  field: "emergencyContact",
+                  type: "tel",
+                },
+                { label: "Rent Amount", field: "rentAmount", type: "number" },
+                { label: "Due Date", field: "dueDate", type: "date" },
+              ].map((item) => (
+                <div className="form-group" key={item.field}>
+                  <label>{item.label}</label>
+                  <input
+                    type={item.type}
+                    value={editForm[item.field] ?? ""}
+                    onChange={(e) =>
+                      setEditForm({
+                        ...editForm,
+                        [item.field]: e.target.value,
+                      })
+                    }
+                    required
+                    min={item.field === "rentAmount" ? "1" : undefined}
+                  />
+                </div>
+              ))}
+
+              <div className="form-group">
+                <label>Rent Plan</label>
+                <select
+                  value={editForm.rentPlan}
+                  onChange={(e) =>
+                    setEditForm({ ...editForm, rentPlan: e.target.value })
+                  }
+                >
+                  <option value="Monthly">Monthly</option>
+                  <option value="6-Months">6 Months</option>
+                  <option value="Yearly">Yearly</option>
+                </select>
+              </div>
+
+              <div className="form-group">
+                <label>Rent Status</label>
+                <select
+                  value={editForm.rentStatus}
+                  onChange={(e) =>
+                    setEditForm({ ...editForm, rentStatus: e.target.value })
+                  }
+                >
+                  <option value="Paid">Paid</option>
+                  <option value="Unpaid">Unpaid</option>
+                </select>
+              </div>
+
+              {actionError && (
+                <p style={{ color: "var(--accent-danger)" }}>{actionError}</p>
+              )}
+
+              <div style={{ display: "flex", gap: "10px", marginTop: "1rem" }}>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  style={{ flex: 1 }}
+                  onClick={() => setEditingTenant(null)}
+                  disabled={isSubmitting}
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="submit"
+                  className="btn btn-primary"
+                  style={{ flex: 1 }}
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting ? "Saving..." : "Save Changes"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+      {/* RESET TENANT PASSWORD MODAL */}
+      {resettingTenant && (
+        <div className="modal-overlay">
+          <div
+            className="modal-content glass-panel"
+            style={{ maxWidth: "420px" }}
+          >
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginBottom: "1.5rem",
+              }}
+            >
+              <h2>Reset Password</h2>
+
+              <button
+                type="button"
+                onClick={() => setResettingTenant(null)}
+                style={{
+                  border: "none",
+                  background: "none",
+                  cursor: "pointer",
+                  fontSize: "1.2rem",
+                }}
+              >
+                <i className="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+
+            <p style={{ marginBottom: "1rem" }}>
+              Set a new login password for{" "}
+              <strong>{resettingTenant.name}</strong>.
+            </p>
+
+            <form onSubmit={handleResetPassword}>
+              <div className="form-group">
+                <label>New Password</label>
+                <input
+                  type="password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  minLength={8}
+                  required
+                  autoComplete="new-password"
+                  placeholder="At least 8 characters"
+                />
+              </div>
+
+              <div className="form-group">
+                <label>Confirm New Password</label>
+                <input
+                  type="password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  minLength={8}
+                  required
+                  autoComplete="new-password"
+                  placeholder="Enter the password again"
+                />
+              </div>
+
+              {actionError && (
+                <p style={{ color: "var(--accent-danger)" }}>{actionError}</p>
+              )}
+
+              <div style={{ display: "flex", gap: "10px", marginTop: "1rem" }}>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  style={{ flex: 1 }}
+                  onClick={() => setResettingTenant(null)}
+                  disabled={isSubmitting}
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="submit"
+                  className="btn btn-primary"
+                  style={{ flex: 1 }}
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting ? "Resetting..." : "Reset Password"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
       {showAddWizard && (
         <div className="modal-overlay">
           <div
