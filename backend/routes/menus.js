@@ -27,6 +27,10 @@ router.get("/", verifyToken, async (req, res) => {
 
 // PUT /api/menu - Update weekly menu timetable (Admin only)
 router.put("/", verifyToken, async (req, res) => {
+  if (req.user.role !== "admin") {
+    return res.status(403).json({ message: "Only admins can update the food menu" });
+  }
+
   try {
     // Updates the menu fields (Monday-Sunday)
     const updated = await Menu.findOneAndUpdate({}, req.body, {

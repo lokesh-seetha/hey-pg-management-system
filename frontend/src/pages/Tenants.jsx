@@ -342,6 +342,49 @@ export default function Tenants({ currentUser }) {
         </div>
       </div>
 
+      {/* Action Feedback Banners */}
+      {actionMessage && (
+        <div
+          style={{
+            background: "rgba(16,185,129,0.12)",
+            border: "1px solid rgba(16,185,129,0.25)",
+            color: "#a7f3d0",
+            padding: "0.75rem 1rem",
+            borderRadius: "10px",
+            fontSize: "0.85rem",
+            marginBottom: "1.25rem",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+          }}
+        >
+          <span>{actionMessage}</span>
+          <button
+            type="button"
+            onClick={() => setActionMessage("")}
+            style={{ background: "none", border: "none", cursor: "pointer", color: "inherit" }}
+          >
+            <i className="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      )}
+
+      {actionError && !editingTenant && !resettingTenant && (
+        <div
+          style={{
+            background: "rgba(239,68,68,0.12)",
+            border: "1px solid rgba(239,68,68,0.25)",
+            color: "#fca5a5",
+            padding: "0.75rem 1rem",
+            borderRadius: "10px",
+            fontSize: "0.85rem",
+            marginBottom: "1.25rem",
+          }}
+        >
+          {actionError}
+        </div>
+      )}
+
       {/* Tenants Table */}
       <div className="glass-panel" style={{ padding: "0", overflow: "hidden" }}>
         <div className="data-table-container">
@@ -564,6 +607,7 @@ export default function Tenants({ currentUser }) {
                 <div className="form-group" key={item.field}>
                   <label>{item.label}</label>
                   <input
+                    className="form-control"
                     type={item.type}
                     value={editForm[item.field] ?? ""}
                     onChange={(e) =>
@@ -581,6 +625,7 @@ export default function Tenants({ currentUser }) {
               <div className="form-group">
                 <label>Rent Plan</label>
                 <select
+                  className="form-control"
                   value={editForm.rentPlan}
                   onChange={(e) =>
                     setEditForm({ ...editForm, rentPlan: e.target.value })
@@ -595,6 +640,7 @@ export default function Tenants({ currentUser }) {
               <div className="form-group">
                 <label>Rent Status</label>
                 <select
+                  className="form-control"
                   value={editForm.rentStatus}
                   onChange={(e) =>
                     setEditForm({ ...editForm, rentStatus: e.target.value })
@@ -673,6 +719,7 @@ export default function Tenants({ currentUser }) {
               <div className="form-group">
                 <label>New Password</label>
                 <input
+                  className="form-control"
                   type="password"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
@@ -686,6 +733,7 @@ export default function Tenants({ currentUser }) {
               <div className="form-group">
                 <label>Confirm New Password</label>
                 <input
+                  className="form-control"
                   type="password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}

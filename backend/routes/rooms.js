@@ -15,6 +15,10 @@ router.get("/", verifyToken, async (req, res) => {
 
 // POST /api/rooms - Create a new room (Admin only)
 router.post("/", verifyToken, async (req, res) => {
+  if (req.user.role !== "admin") {
+    return res.status(403).json({ message: "Only admins can create rooms" });
+  }
+
   const { number, type, rent, capacity } = req.body;
 
   if (!number || !type || !rent || !capacity) {
@@ -42,14 +46,47 @@ router.post("/", verifyToken, async (req, res) => {
   }
 });
 
-// PUT /api/rooms/:id - Update room details
+// PUT /api/rooms/:id - Update room details (Admin only)
 router.put("/:id", verifyToken, async (req, res) => {
-  const { type, rent, capacity } = req.body;
+  if (req.user.role !== "admin") {
+    return res.status(403).json({ message: "Only admins can update rooms" });
+  }
+
+  const { number, type, rent, capacity } = req.body;
+
   try {
-    const updated = await Room.findByIdAndUpdate(req.params.id, {
-      type,
-      rent: Number(rent),
-      capacity: Number(capacity),
+    const existingRoom = await Room.findById(req.params.id);
+    if (!existingRoom) {
+      return res.status(404).json({ message: "Room not found" });
+    }
+
+    const updates = {};
+    if (number !== undefined && String(number).trim()) {
+      updates.number = String(number).trim();
+    }
+    if (type !== undefined && String(type).trim()) {
+      updates.type = String(type).trim();
+    }
+    if (rent !== undefined) {
+      const parsedRent = Number(rent);
+      if (!Number.isFinite(parsedRent) || parsedRent <= 0) {
+        return res.status(400).json({ message: "Rent must be greater than zero" });
+      }
+      updates.rent = parsedRent;
+    }
+    if (capacity !== undefined) {
+      const parsedCap = Number(capacity);
+      if (!Number.isInteger(parsedCap) || parsedCap < existingRoom.currentOccupancy || parsedCap <= 0) {
+        return res.status(400).json({
+          message: `Capacity must be at least current occupancy (${existingRoom.currentOccupancy})`,
+        });
+      }
+      updates.capacity = parsedCap;
+    }
+
+    const updated = await Room.findByIdAndUpdate(req.params.id, updates, {
+      new: true,
+      runValidators: true,
     });
     res.json(updated);
   } catch (error) {
@@ -57,9 +94,21 @@ router.put("/:id", verifyToken, async (req, res) => {
   }
 });
 
-// DELETE /api/rooms/:id - Delete room
+// DELETE /api/rooms/:id - Delete room (Admin only)
 router.delete("/:id", verifyToken, async (req, res) => {
+  if (req.user.role !== "admin") {
+    return res.status(403).json({ message: "Only admins can delete rooms" });
+  }
+
   try {
+    const room = await Room.findById(req.params.id);
+    if (!room) {
+      return res.status(404).json({ message: "Room not found" });
+    }
+    if (room.currentOccupancy > 0) {
+      return res.status(400).json({ message: "Cannot delete an occupied room" });
+    }
+
     await Room.findByIdAndDelete(req.params.id);
     res.json({ message: "Room deleted successfully" });
   } catch (error) {

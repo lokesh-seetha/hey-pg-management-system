@@ -186,7 +186,9 @@ export default function Payments({ currentUser }) {
                           borderRadius: "4px",
                         }}
                       >
-                        {p.id ? p.id.split("-")[0].toUpperCase() : "REC"}
+                        {String(p.id || p._id || "")
+                          .slice(-6)
+                          .toUpperCase() || "REC"}
                       </code>
                     </td>
                     <td>
@@ -482,9 +484,9 @@ export default function Payments({ currentUser }) {
                   </h3>
                   <span style={{ fontSize: "0.72rem", color: "#666" }}>
                     ID:{" "}
-                    {selectedReceipt.id
-                      ? selectedReceipt.id.split("-")[0].toUpperCase()
-                      : "REC"}
+                    {String(selectedReceipt.id || selectedReceipt._id || "")
+                      .slice(-6)
+                      .toUpperCase() || "REC"}
                   </span>
                 </div>
               </div>

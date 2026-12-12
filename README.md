@@ -63,7 +63,18 @@ A comprehensive **MERN stack** web application for managing Paying Guest (PG) ho
 - 🆘 **Emergency SOS**: Trigger emergency alerts to warden
 - 🍲 **Meal Tracking**: Mark attendance for meals, view weekly menu
 - ⭐ **Feedback Submission**: Rate services (food, WiFi, cleanliness, overall)
-- 💬 **AI Chatbot**: Get instant answers about hostel policies and meals
+- 💬 **Support Helper**: Built-in rule-based FAQ assistant for hostel WiFi, meals, and contacts (no AI inside the app)
+
+### MCP Integration (Run from Claude)
+
+- 🔌 **Stateless Streamable HTTP MCP Server** at `/mcp`
+- 🧠 **Zero AI inside Hey-PG**: Claude does the thinking and writing; Hey-PG stores data in MongoDB and serves the live portal
+- 🛠️ **16 MCP Tools**: `get_rooms`, `add_room`, `update_room`, `get_tenants`, `add_tenant`, `update_tenant`, `get_grievances`, `update_grievance_status`, `get_payments`, `record_payment`, `get_pending_payments`, `get_dashboard_summary`, `get_menu`, `update_menu`, `get_emergencies`, `resolve_emergency`
+
+To connect Claude:
+1. Log in as Admin (`admin` / `Admin@123`) and click **Connect Claude (MCP)** in the sidebar (or call `GET /api/auth/mcp-token` with an admin JWT).
+2. Paste the generated `/mcp?token=<TOKEN>` link into **Claude → Settings → Connectors → Add custom connector**.
+3. Ask Claude to create a room, admit a tenant, or generate and save a weekly mess menu, then view and edit it in the Hey-PG web app.
 
 ---
 
@@ -73,7 +84,8 @@ A comprehensive **MERN stack** web application for managing Paying Guest (PG) ho
 
 - **Runtime**: Node.js
 - **Framework**: Express.js
-- **Database**: MongoDB (with JSON fallback)
+- **Database**: MongoDB Atlas (via Mongoose)
+- **MCP Server**: `@modelcontextprotocol/sdk` (Streamable HTTP)
 - **Authentication**: JWT (JSON Web Tokens)
 - **Middleware**: CORS, dotenv
 - **ORM**: Mongoose (optional)
@@ -531,7 +543,7 @@ Password: 123
 5. **Trigger SOS**: Send emergency alert to warden
 6. **Mark Attendance**: Opt-out of meals as needed
 7. **Submit Feedback**: Rate hostel services
-8. **Chat Support**: Use AI chatbot for instant help
+8. **Support Helper**: Use the built-in FAQ widget for instant hostel info
 
 ---
 

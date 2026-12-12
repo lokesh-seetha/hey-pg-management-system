@@ -48,6 +48,10 @@ router.post("/", verifyToken, async (req, res) => {
 
 // PUT /api/grievances/:id - Update grievance status (Admin/Owner)
 router.put("/:id", verifyToken, async (req, res) => {
+  if (req.user.role !== "admin") {
+    return res.status(403).json({ message: "Only admins can update grievance status" });
+  }
+
   const { status } = req.body;
 
   if (!status) {
@@ -55,9 +59,14 @@ router.put("/:id", verifyToken, async (req, res) => {
   }
 
   try {
-    const updated = await Grievance.findByIdAndUpdate(req.params.id, {
-      status,
-    });
+    const updated = await Grievance.findByIdAndUpdate(
+      req.params.id,
+      { status },
+      { new: true, runValidators: true },
+    );
+    if (!updated) {
+      return res.status(404).json({ message: "Grievance not found" });
+    }
     res.json(updated);
   } catch (error) {
     res.status(500).json({ message: "Failed to update grievance status" });

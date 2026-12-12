@@ -1,8 +1,23 @@
 const jwt = require("jsonwebtoken");
 
+// Extract token from Authorization header, query param (?token=), or x-api-key header
+function extractToken(req) {
+  const authHeader = req.headers.authorization;
+  if (authHeader && authHeader.startsWith("Bearer ")) {
+    return authHeader.slice(7).trim();
+  }
+  if (typeof req.query?.token === "string" && req.query.token.trim()) {
+    return req.query.token.trim();
+  }
+  if (typeof req.headers["x-api-key"] === "string" && req.headers["x-api-key"].trim()) {
+    return req.headers["x-api-key"].trim();
+  }
+  return null;
+}
+
 // Middleware to verify JWT token
 const verifyToken = (req, res, next) => {
-  const token = req.headers.authorization?.split(" ")[1]; // Extract token from "Bearer <token>"
+  const token = extractToken(req);
 
   if (!token) {
     return res.status(401).json({ message: "Access token required" });
@@ -20,4 +35,4 @@ const verifyToken = (req, res, next) => {
   }
 };
 
-module.exports = { verifyToken };
+module.exports = { verifyToken, extractToken };

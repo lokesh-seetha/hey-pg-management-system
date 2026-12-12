@@ -45,11 +45,20 @@ router.post("/", verifyToken, async (req, res) => {
 
 // PUT /api/emergencies/:id - Resolve SOS alert (Admin)
 router.put("/:id", verifyToken, async (req, res) => {
+  if (req.user.role !== "admin") {
+    return res.status(403).json({ message: "Only admins can resolve SOS alerts" });
+  }
+
   const { status } = req.body;
   try {
-    const updated = await EmergencyAlert.findByIdAndUpdate(req.params.id, {
-      status: status || "Resolved",
-    });
+    const updated = await EmergencyAlert.findByIdAndUpdate(
+      req.params.id,
+      { status: status || "Resolved" },
+      { new: true, runValidators: true },
+    );
+    if (!updated) {
+      return res.status(404).json({ message: "Emergency alert not found" });
+    }
     res.json(updated);
   } catch (error) {
     res.status(500).json({ message: "Failed to update SOS status" });

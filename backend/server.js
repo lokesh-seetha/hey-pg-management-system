@@ -43,7 +43,7 @@ async function startServer() {
   app.use("/api/menu", menuRoutes);
   app.use("/api/attendance", attendanceRoutes);
   app.use("/api/feedback", feedbackRoutes);
-  // MCP endpoint - protected by JWT authentication
+  // MCP endpoint - protected by JWT authentication (Bearer header, ?token= query, or x-api-key)
   app.all("/mcp", verifyToken, handleMcpRequest);
 
   app.get("/api/health", (req, res) => {

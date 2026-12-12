@@ -12,6 +12,17 @@ export default function Rooms({ currentUser }) {
   const [capacity, setCapacity] = useState("1");
   const [error, setError] = useState("");
 
+  // Edit room modal state
+  const [editingRoom, setEditingRoom] = useState(null);
+  const [editForm, setEditForm] = useState({
+    number: "",
+    type: "Single Sharing",
+    rent: "",
+    capacity: "1",
+  });
+  const [editError, setEditError] = useState("");
+  const [isUpdating, setIsUpdating] = useState(false);
+
   useEffect(() => {
     fetchRooms();
   }, []);
@@ -60,6 +71,51 @@ export default function Rooms({ currentUser }) {
       }
     } catch (err) {
       setError("Connection failed. Ensure backend server is running.");
+    }
+  };
+
+  const handleEditClick = (room) => {
+    setEditingRoom(room);
+    setEditForm({
+      number: room.number || "",
+      type: room.type || "Single Sharing",
+      rent: String(room.rent ?? ""),
+      capacity: String(room.capacity ?? "1"),
+    });
+    setEditError("");
+  };
+
+  const handleUpdateRoom = async (e) => {
+    e.preventDefault();
+    if (!editingRoom) return;
+
+    setEditError("");
+    setIsUpdating(true);
+    try {
+      const response = await apiCall(
+        `/api/rooms/${editingRoom.id || editingRoom._id}`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            number: editForm.number,
+            type: editForm.type,
+            rent: Number(editForm.rent),
+            capacity: Number(editForm.capacity),
+          }),
+        },
+      );
+      const data = await response.json();
+      if (response.ok) {
+        setEditingRoom(null);
+        fetchRooms();
+      } else {
+        setEditError(data.message || "Failed to update room.");
+      }
+    } catch (err) {
+      setEditError("Connection failed. Ensure backend server is running.");
+    } finally {
+      setIsUpdating(false);
     }
   };
 
@@ -162,10 +218,11 @@ export default function Rooms({ currentUser }) {
                       Room {room.number}
                     </h3>
                   </div>
-                  {currentUser.role === "admin" &&
-                    room.currentOccupancy === 0 && (
+                  {currentUser.role === "admin" && (
+                    <div style={{ display: "flex", alignItems: "center", gap: "0.65rem" }}>
                       <button
-                        onClick={() => handleDeleteRoom(room.id || room._id)}
+                        onClick={() => handleEditClick(room)}
+                        title="Edit Room"
                         style={{
                           border: "none",
                           background: "none",
@@ -173,19 +230,38 @@ export default function Rooms({ currentUser }) {
                           cursor: "pointer",
                           transition: "0.2s",
                         }}
-                        onMouseEnter={(e) =>
-                          (e.target.style.color = "var(--accent-danger)")
-                        }
-                        onMouseLeave={(e) =>
-                          (e.target.style.color = "var(--text-muted)")
-                        }
                       >
                         <i
-                          className="fa-regular fa-trash-can"
-                          style={{ fontSize: "1.1rem" }}
+                          className="fa-solid fa-pen"
+                          style={{ fontSize: "0.95rem" }}
                         ></i>
                       </button>
-                    )}
+                      {room.currentOccupancy === 0 && (
+                        <button
+                          onClick={() => handleDeleteRoom(room.id || room._id)}
+                          title="Delete Room"
+                          style={{
+                            border: "none",
+                            background: "none",
+                            color: "var(--text-muted)",
+                            cursor: "pointer",
+                            transition: "0.2s",
+                          }}
+                          onMouseEnter={(e) =>
+                            (e.target.style.color = "var(--accent-danger)")
+                          }
+                          onMouseLeave={(e) =>
+                            (e.target.style.color = "var(--text-muted)")
+                          }
+                        >
+                          <i
+                            className="fa-regular fa-trash-can"
+                            style={{ fontSize: "1.1rem" }}
+                          ></i>
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 <div
@@ -370,6 +446,139 @@ export default function Rooms({ currentUser }) {
                   style={{ flex: 1 }}
                 >
                   Create Room
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+      {/* ======================================================================
+         EDIT ROOM MODAL (ADMIN)
+         ====================================================================== */}
+      {editingRoom && (
+        <div className="modal-overlay">
+          <div
+            className="modal-content glass-panel"
+            style={{ maxWidth: "440px" }}
+          >
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginBottom: "1.5rem",
+              }}
+            >
+              <h2 style={{ fontSize: "1.35rem", fontWeight: 800 }}>
+                Edit Room {editingRoom.number}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setEditingRoom(null)}
+                style={{
+                  border: "none",
+                  background: "none",
+                  cursor: "pointer",
+                  fontSize: "1.1rem",
+                }}
+              >
+                <i className="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+
+            {editError && (
+              <div
+                style={{
+                  background: "rgba(239,68,68,0.12)",
+                  border: "1px solid rgba(239,68,68,0.25)",
+                  color: "#fca5a5",
+                  padding: "0.75rem",
+                  borderRadius: "8px",
+                  fontSize: "0.85rem",
+                  marginBottom: "1rem",
+                }}
+              >
+                {editError}
+              </div>
+            )}
+
+            <form onSubmit={handleUpdateRoom}>
+              <div className="form-group">
+                <label>Room Number</label>
+                <input
+                  type="text"
+                  className="form-control"
+                  value={editForm.number}
+                  onChange={(e) =>
+                    setEditForm({ ...editForm, number: e.target.value })
+                  }
+                  required
+                />
+              </div>
+
+              <div className="form-group">
+                <label>Room Sharing Type</label>
+                <select
+                  className="form-control"
+                  value={editForm.type}
+                  onChange={(e) =>
+                    setEditForm({ ...editForm, type: e.target.value })
+                  }
+                >
+                  <option value="Single Sharing">Single Sharing</option>
+                  <option value="Double Sharing">Double Sharing</option>
+                  <option value="Triple Sharing">Triple Sharing</option>
+                  <option value="Four Sharing">Four Sharing</option>
+                </select>
+              </div>
+
+              <div className="form-group">
+                <label>Monthly Rent (₹)</label>
+                <input
+                  type="number"
+                  className="form-control"
+                  value={editForm.rent}
+                  onChange={(e) =>
+                    setEditForm({ ...editForm, rent: e.target.value })
+                  }
+                  min="1"
+                  required
+                />
+              </div>
+
+              <div className="form-group" style={{ marginBottom: "1.5rem" }}>
+                <label>Total Room Capacity (Beds)</label>
+                <select
+                  className="form-control"
+                  value={editForm.capacity}
+                  onChange={(e) =>
+                    setEditForm({ ...editForm, capacity: e.target.value })
+                  }
+                >
+                  <option value="1">1 Bed</option>
+                  <option value="2">2 Beds</option>
+                  <option value="3">3 Beds</option>
+                  <option value="4">4 Beds</option>
+                </select>
+              </div>
+
+              <div style={{ display: "flex", gap: "1rem" }}>
+                <button
+                  type="button"
+                  onClick={() => setEditingRoom(null)}
+                  className="btn btn-secondary"
+                  style={{ flex: 1 }}
+                  disabled={isUpdating}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="btn btn-primary"
+                  style={{ flex: 1 }}
+                  disabled={isUpdating}
+                >
+                  {isUpdating ? "Saving..." : "Save Changes"}
                 </button>
               </div>
             </form>

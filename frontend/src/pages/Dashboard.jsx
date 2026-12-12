@@ -178,7 +178,7 @@ export default function Dashboard({ currentUser, onNavigate }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          tenantId: tenantProfile.id,
+          tenantId: tenantProfile._id || tenantProfile.id,
           date: today,
           ...updated,
         }),

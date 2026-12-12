@@ -16,6 +16,10 @@ router.get("/", verifyToken, async (req, res) => {
 
 // POST /api/payments - Record a payment & update tenant due status (Admin only)
 router.post("/", verifyToken, async (req, res) => {
+  if (req.user.role !== "admin") {
+    return res.status(403).json({ message: "Only admins can record payments" });
+  }
+
   const { tenantId, amount, date, mode, plan, transactionId, monthYear } =
     req.body;
 
